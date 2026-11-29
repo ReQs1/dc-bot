@@ -50,12 +50,23 @@ export function getDateString(date: Date): string {
 
 export type Item = typeof itemsTable.$inferSelect;
 
+let cachedItems: Item[] = [];
+
+export async function getAllItems(): Promise<Item[]> {
+  if (cachedItems.length > 0) return cachedItems;
+
+  cachedItems = await db.select().from(itemsTable);
+  return cachedItems;
+}
+
+export async function refreshAllItems(): Promise<Item[]> {
+  cachedItems = await db.select().from(itemsTable);
+  return cachedItems;
+}
+
 // Rolls a new item, excluding the last 3 COMPLETED items and any items already assigned today (e.g. skipped)
-export async function rollNewItem(
-  userId: string,
-  allItems: Item[],
-  today: string,
-): Promise<Item | null> {
+export async function rollNewItem(userId: string, today: string): Promise<Item | null> {
+  const allItems = await getAllItems();
   const [recentCompleted, todaysItems] = await Promise.all([
     db
       .select({ itemId: usersItemsTable.itemId })

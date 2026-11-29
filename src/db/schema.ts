@@ -2,9 +2,9 @@ import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const usersTable = sqliteTable("users", {
   id: text().primaryKey().notNull(),
-  points: integer().default(0),
-  strikes: integer().default(0),
-  skips: integer().default(2),
+  points: integer().default(0).notNull(),
+  strikes: integer().default(0).notNull(),
+  skips: integer().default(2).notNull(),
 });
 
 // ====== items ======

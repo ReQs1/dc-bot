@@ -1,6 +1,6 @@
 import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
 import type { Config } from "../config.js";
-import { isAdmin } from "../utils.js";
+import { isAdmin, refreshAllItems } from "../utils.js";
 import { db } from "../db/index.js";
 import { itemsTable, punishmentsTable } from "../db/schema.js";
 
@@ -46,6 +46,7 @@ export const handleSeed = async (interaction: ChatInputCommandInteraction, confi
     if (type === "items") {
       const values = lines.map((name) => ({ name }));
       await db.insert(itemsTable).values(values).onConflictDoNothing();
+      await refreshAllItems();
     } else {
       const values = lines
         .map((line) => {

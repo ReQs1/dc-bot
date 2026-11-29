@@ -4,13 +4,12 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Config } from "./config.js";
 import { db } from "./db/index.js";
 import {
-  itemsTable,
   punishmentsTable,
   punishmentsUsersTable,
   usersItemsTable,
   usersTable,
 } from "./db/schema.js";
-import { getDateString, rollNewItem } from "./utils.js";
+import { getAllItems, getDateString, rollNewItem } from "./utils.js";
 
 const STRIKE_THRESHOLD = 3;
 const TIMEZONE = "Europe/Warsaw";
@@ -116,7 +115,7 @@ export function startCron(client: Client, config: Config) {
 
       // PHASE 2 — Roll new items for the day
       const today = getDateString(new Date());
-      const allItems = await db.select().from(itemsTable);
+      const allItems = await getAllItems();
 
       if (allItems.length === 0) {
         console.error("[cron] No items in DB — skipping roll.");
@@ -126,7 +125,7 @@ export function startCron(client: Client, config: Config) {
       const rollMessages: string[] = [`**New items for ${today}:**`];
 
       for (const [, member] of players) {
-        const item = await rollNewItem(member.id, allItems, today);
+        const item = await rollNewItem(member.id, today);
         if (!item) {
           console.error(`[cron] No eligible items left for user ${member.id}.`);
           continue;
