@@ -1,6 +1,6 @@
 import cron from "node-cron";
 import type { Client } from "discord.js";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Config } from "./config.js";
 import { db } from "./db/index.js";
 import {
@@ -56,7 +56,12 @@ export function startCron(client: Client, config: Config) {
       await db
         .update(usersTable)
         .set({ points: sql`${usersTable.points} + 1` })
-        .where(sql`${usersItemsTable.userId} IN (${successfulUsersId.map((u) => u.userId)})`);
+        .where(
+          inArray(
+            usersItemsTable.userId,
+            successfulUsersId.map((u) => u.userId),
+          ),
+        );
 
       const failures = await db
         .select()
@@ -64,7 +69,7 @@ export function startCron(client: Client, config: Config) {
         .where(
           and(
             eq(usersItemsTable.date, yesterdayStr),
-            sql`${usersItemsTable.status} IN ('PENDING', 'REJECTED')`,
+            sql`${usersItemsTable.status} IN ('PENDING', 'REJECTED', 'SUBMITTED')`,
           ),
         );
 

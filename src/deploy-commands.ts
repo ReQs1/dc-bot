@@ -73,6 +73,10 @@ const guildCommands = [
     .setDescription(
       "Skips the current item. Next item can't be current or the same as the previous one (in last 3 days)",
     ),
+
+  new SlashCommandBuilder()
+    .setName("profile")
+    .setDescription("Shows your profile including score, available skips and strikes count"),
 ];
 
 const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
