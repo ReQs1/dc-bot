@@ -7,6 +7,7 @@ import { handleReview } from "./review.js";
 import { handleStatus } from "./status.js";
 import { handleSkip } from "./skip.js";
 import { getProfile } from "./profile.js";
+import { handleLeaderboard } from "./leaderboard.js";
 
 export const getInteractionResponse = async (
   interaction: ChatInputCommandInteraction,
@@ -33,6 +34,9 @@ export const getInteractionResponse = async (
       break;
     case "profile":
       getProfile(interaction);
+      break;
+    case "leaderboard":
+      await handleLeaderboard(interaction);
       break;
   }
 };

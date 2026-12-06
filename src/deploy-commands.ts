@@ -77,6 +77,8 @@ const guildCommands = [
   new SlashCommandBuilder()
     .setName("profile")
     .setDescription("Shows your profile including score, available skips and strikes count"),
+
+  new SlashCommandBuilder().setName("leaderboard").setDescription("Shows the leaderboard"),
 ];
 
 const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
